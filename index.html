@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yangi yil muborak!</title>
+<meta name="claude:search" content="2027-yil uchun yangi yil tabrigi: tungi shahar, qor va salyut. Mehmon Telegram nikini yozadi va Hurmatli deb boshlangan shaxsiy tabrikni oʻqiydi. New Year greeting card with fireworks and countdown.">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:linear-gradient(#071a2e,#0d3a4f 65%,#1b6470);color:#fdf6e3;font-family:Georgia,"Times New Roman",serif;overflow:hidden;text-align:center}
+canvas,.shahar{position:fixed;left:0;width:100%}
+canvas{top:0;height:100%}
+.shahar{bottom:0;height:24vh;fill:#05131f}
+main{position:relative;height:100svh;padding:6vh 24px 25vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;pointer-events:none}
+.yil{font-size:min(30vw,20vh);line-height:1;color:#f2c14e;text-shadow:0 0 40px #f2c14e66}
+h1{font-size:clamp(26px,7vw,48px);font-weight:400}
+p{font-size:clamp(16px,4.3vw,20px);line-height:1.5;max-width:32em}
+#sanoq{color:#8fe0dc;font-size:17px;font-variant-numeric:tabular-nums}
+#kimga{font-size:clamp(22px,6.5vw,40px);color:#8fe0dc;overflow-wrap:anywhere;max-width:100%}
+#kimga:empty{display:none}
+form{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#05131f;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+input,button{font:17px system-ui,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid #8fe0dc}
+input{flex:1 1 170px;max-width:340px;min-width:0;background:#0d3a4f;color:#fff}
+input::placeholder{color:#b9d6da}
+button{background:#f2c14e;border-color:#f2c14e;color:#05131f;font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<svg class="shahar" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 100V84H60V30H57V25H71V30H68V84H95V60H110V52Q108 32 128 22Q148 32 146 52V60H160V40H240V60H254V52Q252 32 272 22Q292 32 290 52V60H305V84H332V30H329V25H343V30H340V84H400V100Z"/>
+<path fill="#f2c14e" d="M180 100V72Q182 58 200 50Q218 58 220 72V100Z"/>
+</svg>
+<main>
+<div id="kimga"></div>
+<div class="yil">2027</div>
+<h1>Yangi yilingiz muborak!</h1>
+<!-- Tabrik matnini shu yerda o'zgartiring -->
+<p>Yangi yil xonadoningizga tinchlik, sihat-salomatlik va baraka olib kelsin. Yaqinlaringiz doimo yoningizda, niyatlaringiz ijobat bo'lsin!</p>
+<div id="sanoq"></div>
+</main>
+<form id="f">
+<input id="nik" aria-label="Telegram nik" placeholder="Telegram nikingiz" maxlength="40" autocomplete="off" autocapitalize="off" required>
+<button>Tabrikni ochish</button>
+</form>
+<script>
+const f=document.getElementById('f'),nik=document.getElementById('nik'),kimga=document.getElementById('kimga');
+const yoz=n=>kimga.textContent=n?'Hurmatli '+n+'!':'';
+// Telegram Mini App ichida ochilsa, nik Telegramning o'zidan olinadi
+function telegramNik(){
+  try{
+    const d=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+    const u=JSON.parse(new URLSearchParams(d).get('user'));
+    return u.username?'@'+u.username:[u.first_name,u.last_name].filter(Boolean).join(' ');
+  }catch(e){return ''}
+}
+const tg=telegramNik();
+if(tg){yoz(tg);f.remove()}
+nik.oninput=()=>yoz(nik.value.trim());
+f.onsubmit=e=>{
+  e.preventDefault();
+  let n=nik.value.trim();if(!n)return;
+  if(/^[a-z][a-z0-9_]{4,31}$/.test(n))n='@'+n;
+  yoz(n);f.remove();
+  for(let i=1;i<5;i++)salyut(W*i/5,H*.25);
+};
+const c=document.getElementById('c'),x=c.getContext('2d'),s=document.getElementById('sanoq');
+let W,H,uchqun=[];
+function olcham(){W=c.width=innerWidth;H=c.height=innerHeight}
+olcham();addEventListener('resize',olcham);
+const kam=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const qor=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.8}));
+const ranglar=['#f2c14e','#8fe0dc','#ff7a6b','#ffffff'];
+function salyut(a,b){
+  const r=ranglar[Math.random()*4|0];
+  for(let i=0;i<60;i++){const u=Math.random()*6.283,t=Math.random()*4+1;
+    uchqun.push({x:a,y:b,vx:Math.cos(u)*t,vy:Math.sin(u)*t,k:1,r})}
+}
+function chiz(){
+  x.clearRect(0,0,W,H);
+  x.fillStyle='#ffffffbb';
+  for(const q of qor){
+    if(!kam){q.y+=q.r*.0006;if(q.y>1){q.y=0;q.x=Math.random()}}
+    x.beginPath();x.arc(q.x*W+Math.sin(q.y*9+q.r*5)*12,q.y*H,q.r,0,7);x.fill();
+  }
+  uchqun=uchqun.filter(p=>p.k>0);
+  for(const p of uchqun){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.k-=.013;
+    x.globalAlpha=Math.max(p.k,0);x.fillStyle=p.r;x.fillRect(p.x,p.y,3,3)}
+  x.globalAlpha=1;
+  requestAnimationFrame(chiz);
+}
+chiz();
+if(!kam)setInterval(()=>{if(!document.hidden)salyut(W*(.1+Math.random()*.8),H*(.08+Math.random()*.35))},1500);
+addEventListener('pointerdown',e=>e.target.closest('form')||salyut(e.clientX,e.clientY));
+const vaqt=new Date(2027,0,1);
+function sana(){
+  const d=Math.floor((vaqt-Date.now())/1000);
+  if(d<=0){s.textContent='Yangi yil kirib keldi!';return}
+  const n=v=>String(v).padStart(2,'0');
+  s.textContent='Yangi yilgacha '+n(d/3600|0)+':'+n((d/60|0)%60)+':'+n(d%60);
+}
+sana();setInterval(sana,1000);
+</script>
+</body>
+</html>
